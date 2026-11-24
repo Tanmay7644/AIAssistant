@@ -4,6 +4,7 @@ import json
 #Third-Party Imports
 from datetime import datetime
 import requests
+from ddgs import DDGS
 
 #Local Imports
 from Utilities.utilities import log
@@ -36,7 +37,7 @@ def search_knowledge_base(query):
         chunk_id = r["chunk_id"]
         text = r["text"]
 
-        header = f"[{source} #{score}]"
+        header = f"[{source} #{chunk_id}]"
         block = f"{header}\n{text}"
 
         blocks.append(block)
@@ -44,7 +45,21 @@ def search_knowledge_base(query):
     return "\n\n".join(blocks)
     
 
+def web_search(query):
+    result = DDGS().text(query,max_results = 5)
 
+    formatted_results = []
+
+    for item in result:
+        data = {
+            "title": item["title"],
+            "url": item["href"],
+            "description": item["body"]
+        }
+
+        formatted_results.append(data)
+
+    return json.dumps(formatted_results)
 
 TOOLS = [
     {
@@ -105,6 +120,59 @@ TOOLS = [
                 "required" : ["query"]
             }
         }
+    },
+
+    {
+        "type" : "function",
+        "function" : {
+            "name" : "web_search",
+            "description" : """
+                    Search the internet to find relevant and up-to-date information.
+
+            Use this tool when:
+            - The user asks about current events or latest news.
+            - The user asks for recent updates about technology,
+              AI, companies, products, or programming.
+            - The answer requires information that may have changed
+              recently.
+            - You do not have enough reliable information to answer
+              a factual question.
+
+            Do not use this tool for:
+            - General knowledge questions that do not require
+              current information.
+            - Simple mathematical calculations.
+            - Basic programming concepts that are already known.
+
+            How to use:
+            - Generate a clear and specific search query.
+            - Include relevant keywords in the query.
+            - Avoid unnecessarily long queries.
+            - Use the search results to prepare an accurate answer.
+            - Do not invent information that is not supported
+              by the search results.
+            """,
+            "parameters" : {
+                "type" : "object",
+                "properties" : {
+                    "query" : {
+                        "type" : "string",
+                        "description" : """
+                        The search query used to find information
+                        on the internet.
+
+                        Write a clear and specific query.
+                        Include important keywords and the relevant
+                        topic.
+
+                        Example:
+                        'Latest developme
+                        nts in artificial intelligence 2026'"""
+                    }
+                },
+                "required": ["query"]
+            }
+        }
     }
 
 ]
@@ -113,7 +181,8 @@ function_map = {
     "get_current_time": get_current_time,
     "get_city_weather": get_city_weather,
     "get_my_city": get_my_city,
-    "search_knowledge_base" : search_knowledge_base
+    "search_knowledge_base" : search_knowledge_base,
+    "web_search": web_search
 }
 
 
