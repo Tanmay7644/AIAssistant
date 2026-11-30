@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 # Local Imports
 from tools import TOOLS, tool_call_handler
 from Utilities.utilities import log
+from memory import list_chats, load_chat, save_chat
 
 load_dotenv()
 
@@ -21,9 +22,16 @@ client = OpenAI(
 with open("system_prompt.txt", "r", encoding="utf-8") as f:
     SYSTEM_PROMPT = f.read()
 
+SYSTEM_MESSAGE = {
+    "role":"system",
+    "content":SYSTEM_PROMPT
+}
+
 messages = []
 
-messages.append({"role":"system","content":SYSTEM_PROMPT})
+messages = [SYSTEM_MESSAGE]
+
+chat_file_path = None
 
 def stream_chat(messages):
     """
@@ -109,11 +117,86 @@ def build_tool_call_payload(tool_calls):
 
     return payload
 
+
+# before starting the chat offer the user to resume/continue the last chat
+
+existing_chats = list_chats()
+
+if existing_chats: 
+    last_chat = existing_chats[0]
+    inp = input(f"Continue Last Chat {last_chat["title"]}? (y/n): ")
+
+    if inp == "y":
+        data = load_chat(last_chat["path"])
+
+        if data is not None:
+            messages = [SYSTEM_MESSAGE] + data["messages"]
+            chat_file_path = last_chat["path"]
+            print(f"Last Chat Continued: {last_chat["title"]} ({len(data["messages"])}) messages.")
+
+def show_chats(chats):
+    num = 1
+    for chat in chats:
+        title = chat["title"]
+        updated = chat["updated"]
+        print(f"{num}. {title} - {updated}")
+        num += 1
+
 while True:
     input_text = input("\n🧑 You: ");
     if(input_text.lower() in ["exit", "quit", "bye"]):
         print("Exiting the chat. Goodbye!")
         break
+
+
+    command = input_text.strip().lower()
+
+    if command == "/new":
+        messages = [SYSTEM_MESSAGE]
+        chat_file_path = None
+        print("Started a new conversation. The old one saved automatically")
+        continue
+
+    if command == "/chats":
+        chats = list_chats()
+
+        if chats:
+            show_chats(chats)
+        else:
+            print("No Existing Chats Found")
+        continue
+
+    if command == "/resume":
+        chats = list_chats()
+
+        if not chats:
+            print("No Existing Chats Found")
+            continue
+        else:
+            show_chats(chats)
+
+            choice = input("Input the chat number to resume (Press enter to exit): ")
+
+            choice = choice.strip()
+
+            if not choice.isdigit() or not (1 <= int(choice) <= len(chats)):
+                print("Invalid Choice.")
+                continue
+
+            picked_chat = chats[int(choice)-1]
+
+            data = load_chat(picked_chat["path"])
+
+            if data is None:
+                print("Chat could not be loaded.")
+                continue
+
+            messages = [SYSTEM_MESSAGE] + data["messages"]
+
+            chat_file_path = picked_chat["path"]
+
+            print(f"Resumed Chat: {picked_chat["title"]} ({picked_chat['count']}) messages. messages.")
+            continue
 
     messages.append({
         "role" : "user",
@@ -166,5 +249,9 @@ while True:
             "content" : fallback
         })
 
+        chat_file_path = save_chat(chat_file_path,messages[1:])
+
         print("🤖 Assistant: " + fallback)
         continue
+
+    chat_file_path = save_chat(chat_file_path,messages[1:])

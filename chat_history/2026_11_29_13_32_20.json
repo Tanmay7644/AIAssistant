@@ -1,0 +1,22 @@
+{
+  "title": "Explain OOPS in 30 words",
+  "updated": "2026_11_29_13_37_46",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain OOPS in 30 words"
+    },
+    {
+      "role": "assistant",
+      "content": "OOPS (Object-Oriented Programming) structures code around objects with data and behavior. Key principles include encapsulation, inheritance, polymorphism, and abstraction to model real-world systems efficiently. (27 words)"
+    },
+    {
+      "role": "user",
+      "content": "what was the last question asked?"
+    },
+    {
+      "role": "assistant",
+      "content": "The last question you asked was: \"Explain OOPS in 30 words.\""
+    }
+  ]
+}

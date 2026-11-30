@@ -1,0 +1,14 @@
+{
+  "title": "Explain recursion in 30 words",
+  "updated": "2026_11_29_13_35_30",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain recursion in 30 words"
+    },
+    {
+      "role": "assistant",
+      "content": "Recursion is when a function calls itself to solve smaller subproblems, stopping when a base case is reached. Avoids infinite loops by having a clear exit condition. (27 words)"
+    }
+  ]
+}
