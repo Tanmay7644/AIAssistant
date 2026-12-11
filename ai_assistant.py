@@ -18,7 +18,6 @@ client = OpenAI(
     api_key=os.getenv("API_KEY")
 )
 
-
 with open("system_prompt.txt", "r", encoding="utf-8") as f:
     SYSTEM_PROMPT = f.read()
 
